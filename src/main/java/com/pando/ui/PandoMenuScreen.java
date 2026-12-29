@@ -1,14 +1,16 @@
 package com.pando.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pando.config.PandoConfig;
 import com.pando.module.ModuleCategory;
 import com.pando.module.ModuleEntry;
 import com.pando.module.ModuleManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -34,7 +36,7 @@ public class PandoMenuScreen extends Screen {
     private int winY() { return (this.height - WIN_H) / 2; }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int wx = winX();
         int wy = winY();
         PandoConfig cfg = PandoConfig.get();
@@ -46,8 +48,8 @@ public class PandoMenuScreen extends Screen {
         LiquidRenderer.drawLiquidPanel(g, wx, wy, WIN_W, WIN_H, 14);
 
         // Header
-        g.drawString(this.font, "Pando Client", wx + 16, wy + 13, LiquidRenderer.primaryTextColor(), false);
-        g.drawString(this.font, "Liquid Glass • 26.3", wx + 16, wy + 25, LiquidRenderer.secondaryTextColor(), false);
+        g.text(this.font, "Pando Client", wx + 16, wy + 13, LiquidRenderer.primaryTextColor(), false);
+        g.text(this.font, "Liquid Glass • 26.3", wx + 16, wy + 25, LiquidRenderer.secondaryTextColor(), false);
 
         // Theme Pill Button (Light / Dark Glass)
         String themeLabel = cfg.lightGlassMode ? "Vilagos Uveg" : "Sotet Uveg";
@@ -56,20 +58,20 @@ public class PandoMenuScreen extends Screen {
         int themeY = wy + 12;
         boolean themeHover = isInside(mouseX, mouseY, themeX, themeY, themeW, 18);
         LiquidRenderer.drawPillButton(g, themeX, themeY, themeW, 18, false, themeHover);
-        g.drawString(this.font, themeLabel, themeX + 8, themeY + 5, LiquidRenderer.primaryTextColor(), false);
+        g.text(this.font, themeLabel, themeX + 8, themeY + 5, LiquidRenderer.primaryTextColor(), false);
 
         // Close Button
         int closeX = wx + WIN_W - 28;
         int closeY = wy + 12;
         boolean closeHover = isInside(mouseX, mouseY, closeX, closeY, 18, 18);
         LiquidRenderer.drawPillButton(g, closeX, closeY, 18, 18, false, closeHover);
-        g.drawString(this.font, "x", closeX + 6, closeY + 4, LiquidRenderer.primaryTextColor(), false);
+        g.text(this.font, "x", closeX + 6, closeY + 4, LiquidRenderer.primaryTextColor(), false);
 
         // Glass Opacity quick slider in header bar
         int opLabelX = wx + 16;
         int opY = wy + 40;
         String opText = "Uveg atlatszosag: " + Math.round(cfg.glassOpacity * 100) + "%";
-        g.drawString(this.font, opText, opLabelX, opY + 2, LiquidRenderer.secondaryTextColor(), false);
+        g.text(this.font, opText, opLabelX, opY + 2, LiquidRenderer.secondaryTextColor(), false);
         int opSliderX = wx + 148;
         int opSliderW = WIN_W - 164;
         float opNorm = (cfg.glassOpacity - 0.35f) / (0.95f - 0.35f);
@@ -84,7 +86,7 @@ public class PandoMenuScreen extends Screen {
             boolean hover = isInside(mouseX, mouseY, tabX, tabY, tw, 18);
             LiquidRenderer.drawPillButton(g, tabX, tabY, tw, 18, active, hover);
             int tc = active ? 0xFFFFFFFF : LiquidRenderer.primaryTextColor();
-            g.drawString(this.font, cat.getLabel(), tabX + 9, tabY + 5, tc, false);
+            g.text(this.font, cat.getLabel(), tabX + 9, tabY + 5, tc, false);
             tabX += tw + 6;
         }
 
@@ -109,8 +111,8 @@ public class PandoMenuScreen extends Screen {
                 float target = mod.isEnabled() ? 1.0f : 0.0f;
                 mod.toggleAnim += (target - mod.toggleAnim) * 0.25f;
 
-                g.drawString(this.font, mod.name, listX + 10, curY + 6, LiquidRenderer.primaryTextColor(), false);
-                g.drawString(this.font, mod.description, listX + 10, curY + 17, LiquidRenderer.secondaryTextColor(), false);
+                g.text(this.font, mod.name, listX + 10, curY + 6, LiquidRenderer.primaryTextColor(), false);
+                g.text(this.font, mod.description, listX + 10, curY + 17, LiquidRenderer.secondaryTextColor(), false);
 
                 // iOS Pill Toggle
                 int togX = listX + listW - 38;
@@ -122,7 +124,7 @@ public class PandoMenuScreen extends Screen {
                     String valStr = mod.sliderMax > 20
                             ? String.valueOf((int) Math.round(mod.getSliderValue()))
                             : String.format("%.2f", mod.getSliderValue());
-                    g.drawString(this.font, mod.sliderLabel + ": " + valStr,
+                    g.text(this.font, mod.sliderLabel + ": " + valStr,
                             listX + 10, curY + 30, LiquidRenderer.secondaryTextColor(), false);
                     int sx = listX + 125;
                     int sw = listW - 137;
@@ -139,20 +141,24 @@ public class PandoMenuScreen extends Screen {
         boolean hudHover = isInside(mouseX, mouseY, wx + 14, btnY, hudBtnW, 22);
         LiquidRenderer.drawPillButton(g, wx + 14, btnY, hudBtnW, 22, true, hudHover);
         String hudText = "HUD Szerkeszto (Huzd & Dobd)";
-        g.drawString(this.font, hudText, wx + 14 + (hudBtnW - this.font.width(hudText)) / 2, btnY + 7, 0xFFFFFFFF, false);
+        g.text(this.font, hudText, wx + 14 + (hudBtnW - this.font.width(hudText)) / 2, btnY + 7, 0xFFFFFFFF, false);
 
         int resetX = wx + 14 + hudBtnW + 8;
         int resetW = WIN_W - 28 - hudBtnW - 8;
         boolean resetHover = isInside(mouseX, mouseY, resetX, btnY, resetW, 22);
         LiquidRenderer.drawPillButton(g, resetX, btnY, resetW, 22, false, resetHover);
         String resetText = "Alaphelyzet";
-        g.drawString(this.font, resetText, resetX + (resetW - this.font.width(resetText)) / 2, btnY + 7,
+        g.text(this.font, resetText, resetX + (resetW - this.font.width(resetText)) / 2, btnY + 7,
                 LiquidRenderer.primaryTextColor(), false);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+
+        if (button != 0) return super.mouseClicked(event, isDoubleClick);
         int wx = winX();
         int wy = winY();
         PandoConfig cfg = PandoConfig.get();
@@ -198,7 +204,7 @@ public class PandoMenuScreen extends Screen {
         int btnY = wy + WIN_H - 32;
         int hudBtnW = 195;
         if (isInside(mouseX, mouseY, wx + 14, btnY, hudBtnW, 22)) {
-            Minecraft.getInstance().setScreen(new PandoHudEditorScreen(this));
+            Minecraft.getInstance().gui.setScreen(new PandoHudEditorScreen(this));
             return true;
         }
         int resetX = wx + 14 + hudBtnW + 8;
@@ -234,11 +240,12 @@ public class PandoMenuScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
         int wx = winX();
         if (draggingOpacitySlider) {
             updateOpacityFromMouse(mouseX, wx + 148, WIN_W - 164);
@@ -252,14 +259,14 @@ public class PandoMenuScreen extends Screen {
             draggingSliderModule.setNormalizedSlider((float) ((mouseX - sx) / sw));
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         draggingSliderModule = null;
         draggingOpacitySlider = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -274,12 +281,12 @@ public class PandoMenuScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT || keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_RSHIFT || event.key() == InputConstants.KEY_ESCAPE) {
             this.onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     private void updateOpacityFromMouse(double mouseX, int sliderX, int sliderW) {
