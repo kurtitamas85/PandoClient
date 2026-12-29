@@ -1,12 +1,14 @@
 package com.pando.ui;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.pando.config.PandoConfig;
 import com.pando.hud.HudManager;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 
@@ -29,7 +31,7 @@ public class PandoHudEditorScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         // Very light tint so the player sees the live game clearly
         g.fill(0, 0, this.width, this.height, 0x22000000);
 
@@ -58,7 +60,7 @@ public class PandoHudEditorScreen extends Screen {
             g.fill(box.x + box.width, box.y, box.x + box.width + 1, box.y + box.height, outline);
 
             if (hovered || active) {
-                g.drawString(this.font, box.title, box.x, Math.max(2, box.y - 10), 0xFFFFFFFF, true);
+                g.text(this.font, box.title, box.x, Math.max(2, box.y - 10), 0xFFFFFFFF, true);
             }
         }
 
@@ -68,11 +70,15 @@ public class PandoHudEditorScreen extends Screen {
         int pillX = (this.width - pillW) / 2;
         int pillY = this.height - 32;
         LiquidRenderer.drawLiquidPanel(g, pillX, pillY, pillW, 22, 10);
-        g.drawString(this.font, hint, pillX + 12, pillY + 7, LiquidRenderer.primaryTextColor(), false);
+        g.text(this.font, hint, pillX + 12, pillY + 7, LiquidRenderer.primaryTextColor(), false);
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+
         if (button == 1) {
             PandoConfig.get().resetHudPositions();
             return true;
@@ -90,11 +96,15 @@ public class PandoHudEditorScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, isDoubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
+
         if (draggingId != null && button == 0) {
             HudManager.HudBox target = null;
             for (HudManager.HudBox b : HudManager.getActiveBoxes()) {
@@ -123,11 +133,11 @@ public class PandoHudEditorScreen extends Screen {
             }
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         if (draggingId != null) {
             draggingId = null;
             snappedX = false;
@@ -135,16 +145,16 @@ public class PandoHudEditorScreen extends Screen {
             PandoConfig.save();
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.key() == InputConstants.KEY_ESCAPE) {
             PandoConfig.save();
-            Minecraft.getInstance().setScreen(parent);
+            Minecraft.getInstance().gui.setScreen(parent);
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 }
