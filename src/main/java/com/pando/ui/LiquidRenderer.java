@@ -1,10 +1,10 @@
 package com.pando.ui;
 
 import com.pando.config.PandoConfig;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
- * Pure GuiGraphics iOS-style Liquid Glass renderer.
+ * Pure GuiGraphicsExtractor iOS-style Liquid Glass renderer.
  * Uses only standard 2D fills so it never conflicts with Sodium, Lithium, or Iris.
  */
 public final class LiquidRenderer {
@@ -22,12 +22,12 @@ public final class LiquidRenderer {
         return PandoConfig.get().lightGlassMode ? 0xFF0A84FF : 0xFF38BDF8;
     }
 
-    public static void drawLiquidPanel(GuiGraphics g, int x, int y, int w, int h, int radius) {
+    public static void drawLiquidPanel(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius) {
         PandoConfig c = PandoConfig.get();
         drawLiquidPanel(g, x, y, w, h, radius, c.lightGlassMode, c.glassOpacity);
     }
 
-    public static void drawLiquidPanel(GuiGraphics g, int x, int y, int w, int h, int radius,
+    public static void drawLiquidPanel(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius,
                                        boolean lightMode, float opacity) {
         int r = Math.max(2, Math.min(radius, Math.min(w, h) / 2));
 
@@ -59,7 +59,7 @@ public final class LiquidRenderer {
         g.fill(x + w - 1, y + r, x + w, y + h - r, bottomRim);
     }
 
-    public static void drawLiquidCard(GuiGraphics g, int x, int y, int w, int h, int radius, boolean hovered) {
+    public static void drawLiquidCard(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, boolean hovered) {
         boolean light = PandoConfig.get().lightGlassMode;
         int bg;
         if (light) {
@@ -74,7 +74,7 @@ public final class LiquidRenderer {
         g.fill(x + radius, y + h - 1, x + w - radius, y + h, border);
     }
 
-    public static void drawPillButton(GuiGraphics g, int x, int y, int w, int h, boolean active, boolean hovered) {
+    public static void drawPillButton(GuiGraphicsExtractor g, int x, int y, int w, int h, boolean active, boolean hovered) {
         int r = h / 2;
         boolean light = PandoConfig.get().lightGlassMode;
         int color;
@@ -91,7 +91,7 @@ public final class LiquidRenderer {
         }
     }
 
-    public static void drawIosToggle(GuiGraphics g, int x, int y, int w, int h, float anim) {
+    public static void drawIosToggle(GuiGraphicsExtractor g, int x, int y, int w, int h, float anim) {
         int r = h / 2;
         int offColor = PandoConfig.get().lightGlassMode ? 0x88CBD5E1 : 0x55475569;
         int onColor = 0xFF30D158; // iOS Liquid Green
@@ -108,7 +108,7 @@ public final class LiquidRenderer {
         drawRoundedRect(g, knobX, knobY, knobSize, knobSize, knobSize / 2, 0xFFFFFFFF);
     }
 
-    public static void drawLiquidSlider(GuiGraphics g, int x, int y, int w, int h, float norm) {
+    public static void drawLiquidSlider(GuiGraphicsExtractor g, int x, int y, int w, int h, float norm) {
         float clamped = Math.max(0.0f, Math.min(1.0f, norm));
         int trackH = Math.max(4, h / 2);
         int trackY = y + (h - trackH) / 2;
@@ -125,7 +125,7 @@ public final class LiquidRenderer {
         drawRoundedRect(g, thumbX, y, thumbSize, thumbSize, thumbSize / 2, 0xFFFFFFFF);
     }
 
-    public static void drawRoundedRect(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+    public static void drawRoundedRect(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int color) {
         if (w <= 0 || h <= 0) return;
         int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
         if (r == 0) {
@@ -143,7 +143,7 @@ public final class LiquidRenderer {
         }
     }
 
-    public static void drawTopRoundedRect(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+    public static void drawTopRoundedRect(GuiGraphicsExtractor g, int x, int y, int w, int h, int radius, int color) {
         if (w <= 0 || h <= 0) return;
         int r = Math.max(0, Math.min(radius, Math.min(w / 2, h)));
         if (r < h) {
