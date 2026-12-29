@@ -6,7 +6,7 @@ import com.pando.module.CpsTracker;
 import com.pando.ui.LiquidRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.core.Direction;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,7 +35,7 @@ public final class HudManager {
         }
     }
 
-    public static void renderAll(GuiGraphics g, boolean editorMode) {
+    public static void renderAll(GuiGraphicsExtractor g, boolean editorMode) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;
         PandoConfig c = PandoConfig.get();
@@ -108,28 +108,28 @@ public final class HudManager {
         }
     }
 
-    private static void renderWatermark(GuiGraphics g, Font font, int x, int y) {
+    private static void renderWatermark(GuiGraphicsExtractor g, Font font, int x, int y) {
         String text = "Pando Client";
         int w = font.width(text) + 16;
         LiquidRenderer.drawLiquidPanel(g, x, y, w, 18, 6);
-        g.drawString(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
+        g.text(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
     }
 
-    private static void renderFps(GuiGraphics g, Font font, Minecraft mc, int x, int y) {
+    private static void renderFps(GuiGraphicsExtractor g, Font font, Minecraft mc, int x, int y) {
         String text = mc.getFps() + " FPS";
         int w = Math.max(68, font.width(text) + 16);
         LiquidRenderer.drawLiquidPanel(g, x, y, w, 18, 6);
-        g.drawString(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
+        g.text(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
     }
 
-    private static void renderCps(GuiGraphics g, Font font, int x, int y) {
+    private static void renderCps(GuiGraphicsExtractor g, Font font, int x, int y) {
         String text = CpsTracker.getLeftCps() + " | " + CpsTracker.getRightCps() + " CPS";
         int w = Math.max(82, font.width(text) + 16);
         LiquidRenderer.drawLiquidPanel(g, x, y, w, 18, 6);
-        g.drawString(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
+        g.text(font, text, x + 8, y + 5, LiquidRenderer.primaryTextColor(), false);
     }
 
-    private static void renderPingCoords(GuiGraphics g, Font font, Minecraft mc, int x, int y) {
+    private static void renderPingCoords(GuiGraphicsExtractor g, Font font, Minecraft mc, int x, int y) {
         int px = (int) Math.floor(mc.player.getX());
         int py = (int) Math.floor(mc.player.getY());
         int pz = (int) Math.floor(mc.player.getZ());
@@ -148,11 +148,11 @@ public final class HudManager {
 
         int w = Math.max(138, Math.max(font.width(xyz), font.width(line2)) + 16);
         LiquidRenderer.drawLiquidPanel(g, x, y, w, 36, 7);
-        g.drawString(font, xyz, x + 8, y + 6, LiquidRenderer.primaryTextColor(), false);
-        g.drawString(font, line2, x + 8, y + 20, LiquidRenderer.secondaryTextColor(), false);
+        g.text(font, xyz, x + 8, y + 6, LiquidRenderer.primaryTextColor(), false);
+        g.text(font, line2, x + 8, y + 20, LiquidRenderer.secondaryTextColor(), false);
     }
 
-    private static void renderKeystrokes(GuiGraphics g, Font font, Minecraft mc, int x, int y) {
+    private static void renderKeystrokes(GuiGraphicsExtractor g, Font font, Minecraft mc, int x, int y) {
         int k = 30;
         int gap = 3;
 
@@ -171,7 +171,7 @@ public final class HudManager {
         drawKeyBox(g, font, x, row4Y, fullW, 14, "SPACE", mc.options.keyJump.isDown());
     }
 
-    private static void drawKeyBox(GuiGraphics g, Font font, int x, int y, int w, int h, String label, boolean pressed) {
+    private static void drawKeyBox(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, boolean pressed) {
         if (pressed) {
             LiquidRenderer.drawRoundedRect(g, x, y, w, h, 6, LiquidRenderer.accentColor());
         } else {
@@ -180,10 +180,10 @@ public final class HudManager {
         int textColor = pressed ? 0xFFFFFFFF : LiquidRenderer.primaryTextColor();
         int tx = x + (w - font.width(label)) / 2;
         int ty = y + (h - font.lineHeight) / 2 + 1;
-        g.drawString(font, label, tx, ty, textColor, false);
+        g.text(font, label, tx, ty, textColor, false);
     }
 
-    private static void renderArmor(GuiGraphics g, Font font, Minecraft mc, int x, int y, boolean editorMode) {
+    private static void renderArmor(GuiGraphicsExtractor g, Font font, Minecraft mc, int x, int y, boolean editorMode) {
         EquipmentSlot[] slots = {
                 EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
         };
@@ -201,7 +201,7 @@ public final class HudManager {
         for (EquipmentSlot slot : slots) {
             ItemStack stack = mc.player.getItemBySlot(slot);
             if (!stack.isEmpty()) {
-                g.renderItem(stack, slotX, y + 4);
+                g.item(stack, slotX, y + 4);
                 if (stack.isDamageableItem()) {
                     int remaining = stack.getMaxDamage() - stack.getDamageValue();
                     int pct = Math.max(0, (int) Math.round(100.0 * remaining / stack.getMaxDamage()));
@@ -215,13 +215,13 @@ public final class HudManager {
         }
     }
 
-    private static void renderPotions(GuiGraphics g, Font font, Minecraft mc, int x, int y, boolean editorMode) {
+    private static void renderPotions(GuiGraphicsExtractor g, Font font, Minecraft mc, int x, int y, boolean editorMode) {
         Collection<MobEffectInstance> effects = mc.player.getActiveEffects();
         if (effects.isEmpty() && !editorMode) return;
 
         if (effects.isEmpty()) {
             LiquidRenderer.drawLiquidPanel(g, x, y, 118, 24, 7);
-            g.drawString(font, "Potion HUD (ures)", x + 8, y + 8, LiquidRenderer.secondaryTextColor(), false);
+            g.text(font, "Potion HUD (ures)", x + 8, y + 8, LiquidRenderer.secondaryTextColor(), false);
             return;
         }
 
@@ -241,7 +241,7 @@ public final class HudManager {
         LiquidRenderer.drawLiquidPanel(g, x, y, maxW, totalH, 7);
         int curY = y + 6;
         for (String line : lines) {
-            g.drawString(font, line, x + 8, curY, LiquidRenderer.primaryTextColor(), false);
+            g.text(font, line, x + 8, curY, LiquidRenderer.primaryTextColor(), false);
             curY += rowH;
         }
     }
