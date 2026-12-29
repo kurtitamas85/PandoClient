@@ -6,9 +6,8 @@ import com.pando.module.ModuleManager;
 import com.pando.ui.PandoMenuScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
 
 public class PandoClient implements ClientModInitializer {
     public static final String MOD_ID = "pando";
@@ -25,25 +24,25 @@ public class PandoClient implements ClientModInitializer {
         PandoConfig.load();
         ModuleManager.init();
 
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pando.menu",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.pando"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_RSHIFT,
+                KeyMapping.Category.MISC
         ));
 
-        zoomKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        zoomKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.pando.zoom",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_C,
-                "category.pando"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_C,
+                KeyMapping.Category.MISC
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             // Open Floating Liquid Glass Menu with Right Shift
             while (openMenuKey.consumeClick()) {
-                if (mc.screen == null) {
-                    mc.setScreen(new PandoMenuScreen());
+                if (mc.gui.screen() == null) {
+                    mc.gui.setScreen(new PandoMenuScreen());
                 }
             }
 
